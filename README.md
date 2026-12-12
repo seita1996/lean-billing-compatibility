@@ -1,10 +1,12 @@
 # Lean 4 で請求額の後方互換性を検証する
 
-架空の SaaS に Free プランを追加する。既存の Basic／Pro について、V1 のプラン・利用量・割引を V2 に移したときの最終請求額を比較する。利用量と割引は上限なしの自然数。
+架空の SaaS を使った個人の実験です。旧版（V1）のすべての入力について、移行後も請求額が一致するかを Lean 4 で検証します。
 
-正常版は全 V1 入力について請求額が等しいことを Lean で証明できた。割引を基本料金だけに先に適用する回帰を注入すると、Free が常に無料、割引ゼロ時に小計と一致、割引を増やしても請求額が増えない、という三つの性質は成立した。代表例 4 件も通過したが、境界例 7 件中 5 件で差が出た。Plausible は標準のサイズ設定で反例を生成できず、サイズを広げるか境界に寄せると検出した。回帰版の互換性が偽であることも Lean で検査した。
-
-追加実験の V3 は新規契約のみ値上げし、既存の Basic／Pro には旧料金を適用する。旧顧客を誤って新料金に移すと、同じ請求関数が全入力で V3 の料金計算仕様を満たしていても、ある既存顧客の請求額が 86 → 109 に変わる。正常な移行には全 V1 入力での互換性を証明し、誤移行は旧料金の固定テスト 11 件すべてでも検出した。
+| 実験 | 変更 | 結果 |
+| --- | --- | --- |
+| [V2](Experiments/Regression.lean) | Free を追加し、有料プランの計算を共通化 | 正常版は互換。割引の順序を変えると代表例 4 件は通るが境界例 7 件中 5 件で不一致 |
+| [V3](Experiments/Grandfathering.lean) | 既存契約は旧料金、新規契約は新料金にする | 旧料金への移行は互換。新料金へ誤って移すと 86 が 109 になる例がある |
+| [V3 の差額割引](Experiments/Compensation.lean) | 新料金への移行時に値上げ分を割引に加える | 全入力で請求額は一致するが料金表が変わる。移行後に利用量を更新すると 88 と 89 に分かれる例がある |
 
 ## 再現
 
@@ -16,11 +18,14 @@ Git と elan を用意し、elan が提供する `lean` と `lake` が PATH か�
 elan toolchain install "$(cat lean-toolchain)"
 ./scripts/reproduce.sh
 ./scripts/reproduce-grandfathering.sh
+./scripts/reproduce-compensation.sh
 ```
 
 Lean 4.19.0 は `lean-toolchain`、Plausible のコミットは `lakefile.toml` と `lake-manifest.json` で固定している。初回ビルドで Lake がマニフェストに従って依存を取得し、`.lake` に成果物を生成する。上の手順は既存の `.lake` や `lake update` を必要としない。
 
-最初のスクリプトは実験 A〜F、二つ目は V3 の追加実験を実行する。それぞれ公理の許可リストを検査し、全チェックに成功すると `checks matched the expected outcomes.` で終わるメッセージを表示する。V3 のスクリプトは単独でも実行でき、誤移行が既存の固定期待値 11 件すべてと不一致になることを検査する。GitHub Actions では Ubuntu 24.04 の個別ジョブで、各スクリプトをビルド成果物や依存キャッシュのないチェックアウトから実行する。[再現ワークフロー](.github/workflows/reproduce.yml)
+上から順に V1 と V2（実験 A〜F）、V3 の移行、V3 の差額割引を検査します。各スクリプトは単独で実行でき、成功時は末尾に `checks matched the expected outcomes.` と表示します。
+最初のスクリプトでは、変更前の証明が失敗することも検査するため、途中で `negative/StaleProof.lean` のエラーを表示します。
+[GitHub Actions](.github/workflows/reproduce.yml) では Ubuntu 24.04 のジョブを実験ごとに分けています。
 
 ## コードと資料
 

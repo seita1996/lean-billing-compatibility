@@ -1,0 +1,4 @@
+(86, 86, 109, 86)
+'Billing.V3.compensate_compatible' depends on axioms: [propext, Quot.sound]
+'Billing.V3.compensate_changes_plan' depends on axioms: [propext]
+All compensation checks matched the expected outcomes.
