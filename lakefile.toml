@@ -1,0 +1,10 @@
+name = "lean_billing"
+defaultTargets = ["Billing"]
+
+[[require]]
+name = "plausible"
+git = "https://github.com/leanprover-community/plausible"
+rev = "77e08eddc486491d7b9e470926b3dbe50319451a"
+
+[[lean_lib]]
+name = "Billing"
