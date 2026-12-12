@@ -1,5 +1,6 @@
 name = "lean_billing"
 defaultTargets = ["Billing"]
+moreLeanArgs = ["-DwarningAsError=true"]
 
 [[require]]
 name = "plausible"
@@ -8,3 +9,6 @@ rev = "77e08eddc486491d7b9e470926b3dbe50319451a"
 
 [[lean_lib]]
 name = "Billing"
+
+[[lean_lib]]
+name = "Experiments"
