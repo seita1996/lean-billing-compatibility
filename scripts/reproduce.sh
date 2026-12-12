@@ -20,20 +20,10 @@ lake env lean -DwarningAsError=true Experiments/Search.lean
 echo '== Axiom audit =='
 axioms=$(lake env lean -DwarningAsError=true Experiments/Axioms.lean)
 printf '%s\n' "$axioms"
-# Every declaration must report either no axioms or a subset of these kernel axioms.
-printf '%s\n' "$axioms" | awk '
-  / does not depend on any axioms$/ { next }
-  / depends on axioms: \[/ {
-    sub(/^.* depends on axioms: \[/, "")
-    sub(/\]$/, "")
-    count = split($0, names, ", ")
-    for (i = 1; i <= count; i++)
-      if (names[i] !~ /^(propext|Classical\.choice|Quot\.sound)$/) invalid = 1
-    next
-  }
-  { invalid = 1 }
-  END { exit (NR == 0 || invalid) }
-'
+if ! printf '%s\n' "$axioms" | awk -v expected=21 -f scripts/check-axioms.awk; then
+  echo 'Axiom audit failed: expected 21 declarations using only the allowed axioms.' >&2
+  exit 1
+fi
 
 echo '== Expected failure: stale rfl proof =='
 if stale=$(lake env lean negative/StaleProof.lean 2>&1); then
