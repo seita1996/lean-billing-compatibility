@@ -50,4 +50,27 @@ private def sample : V1.Input := ⟨.basic, 3, 106⟩
 #print axioms recoverTerms
 #print axioms preservation_iff
 
+-- One extra report and one extra unit of discount cancel until usage is replaced.
+def shiftUsage (x : V1.Input) : Input :=
+  ⟨.paid x.plan .legacy, x.usage + 1, x.discount + (V1.tariff x.plan).rate⟩
+
+theorem addition_does_not_imply_replacement :
+    CompatibleAfterAddition shiftUsage ∧ ¬ CompatibleAfterUsageChange shiftUsage := by
+  constructor
+  · rintro ⟨plan, usage, discount⟩ k
+    cases plan <;>
+      simp only [bill, subtotal, tariff, shiftUsage, V1.bill, V1.subtotal, V1.tariff] <;>
+      omega
+  · intro h
+    have bad : (86 : Nat) = 88 := h Grandfathering.witness 4
+    contradiction
+
+private def shifted := shiftUsage Grandfathering.witness
+#guard bill shifted == 86
+#guard bill { shifted with usage := shifted.usage + 1 } == 88
+#guard bill { shifted with usage := 4 } == 86
+#guard V1.bill { Grandfathering.witness with usage := 4 } == 88
+
+#print axioms addition_does_not_imply_replacement
+
 end Billing.V3

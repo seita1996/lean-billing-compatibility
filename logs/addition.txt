@@ -25,4 +25,5 @@ info: ././././Experiments/ContractPreservation.lean:58:0: 'Billing.V3.amounts_do
 Build completed successfully.
 'Billing.V3.recoverTerms' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Billing.V3.preservation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Billing.V3.addition_does_not_imply_replacement' depends on axioms: [propext, Quot.sound]
 All addition checks matched the expected outcomes.

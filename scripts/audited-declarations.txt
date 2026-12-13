@@ -1,5 +1,6 @@
 addition Billing.V3.recoverTerms
 addition Billing.V3.preservation_iff
+addition Billing.V3.addition_does_not_imply_replacement
 compensation Billing.V3.compensate_compatible
 compensation Billing.V3.compensate_changes_plan
 contract-preservation Billing.V3.migrate_preserves
