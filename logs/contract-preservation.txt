@@ -1,0 +1,5 @@
+'Billing.V3.migrate_preserves' does not depend on any axioms
+'Billing.V3.amounts' does not depend on any axioms
+'Billing.V3.new_paid' does not depend on any axioms
+'Billing.V3.amounts_do_not_imply_preservation' depends on axioms: [propext, Quot.sound]
+All contract preservation checks matched the expected outcomes.

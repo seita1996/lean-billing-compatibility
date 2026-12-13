@@ -8,6 +8,7 @@
 | [V3](Experiments/Grandfathering.lean) | 既存契約は旧料金、新規契約は新料金にする | 旧料金への移行は互換。新料金へ誤って移すと 86 が 109 になる例がある |
 | [V3 の差額割引](Experiments/Compensation.lean) | 新料金への移行時に値上げ分を割引に加える | 全入力で請求額は一致するが料金表が変わる。移行後に利用量を更新すると 88 と 89 に分かれる例がある |
 | [V3 の利用量更新](Experiments/UsageChange.lean) | 移行後に利用量だけを任意の値に更新 | 旧料金を引き継ぐ移行では常に V1 と一致。誤移行と差額割引には反例がある |
+| [V3 の契約情報と利用実績](Experiments/ContractPreservation.lean) | 請求額が 0 円の契約に限って利用量を消す | 移行直後も利用量の更新後も全入力で同額だが、移行時に 3 件が 0 件になる例がある |
 
 ## 再現
 
@@ -21,11 +22,12 @@ elan toolchain install "$(cat lean-toolchain)"
 ./scripts/reproduce-grandfathering.sh
 ./scripts/reproduce-compensation.sh
 ./scripts/reproduce-usage-change.sh
+./scripts/reproduce-contract-preservation.sh
 ```
 
 Lean 4.19.0 は `lean-toolchain`、Plausible のコミットは `lakefile.toml` と `lake-manifest.json` で固定している。初回ビルドで Lake がマニフェストに従って依存を取得し、`.lake` に成果物を生成する。上の手順は既存の `.lake` や `lake update` を必要としない。
 
-上から順に V1 と V2（実験 A〜F）、V3 の移行、差額割引、利用量更新後の互換性を検査します。各スクリプトは単独で実行でき、成功時は末尾に `checks matched the expected outcomes.` と表示します。
+上から順に V1 と V2（実験 A〜F）、V3 の移行、差額割引、利用量更新後の互換性、契約情報と利用実績の保存を検査します。各スクリプトは単独で実行でき、成功時は末尾に `checks matched the expected outcomes.` と表示します。
 最初のスクリプトでは、変更前の証明が失敗することも検査するため、途中で `negative/StaleProof.lean` のエラーを表示します。
 [GitHub Actions](.github/workflows/reproduce.yml) では Ubuntu 24.04 のジョブを実験ごとに分けています。
 

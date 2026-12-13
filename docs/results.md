@@ -132,3 +132,16 @@ Basic、利用量 3、割引 20 の入力で、V1、正常移行、誤移行、�
 不成立は少なくとも一つの反例があることを示す。更新時に利用量を上書きするので、移行直後の一致は別途検査する。
 
 [再現スクリプト](../scripts/reproduce-usage-change.sh) で 3 定理を検査した。いずれも公理に依存しない。[実行結果](../logs/usage-change.txt)
+
+## V3 の契約情報と利用実績の保存
+
+[ContractPreservation.lean](../Experiments/ContractPreservation.lean) では、元のプランに旧料金を設定し、割引額と利用量を引き継ぐことを `PreservesContract` と定義した。
+
+- `migrate_preserves` は `migrate` がこの条件を満たすことを示す。
+- `amounts` はこの条件を満たす任意の移行について、今回の請求関数で移行直後と利用量更新後の両方の金額が V1 と一致することを示す。
+- `new_paid` は新規有料契約の作成関数が指定のプランに新料金を設定し、利用量と割引額をそのまま使うことを示す。新規と既存を判定する処理は含まない。
+- `amounts_do_not_imply_preservation` は逆向きの推論への反例。請求額が 0 円のときだけ利用量を消す `eraseUsage` は両方の金額の条件を満たすが、利用量を保存しない。
+
+Basic、利用量 3 件、割引額 106 円では 3 件が 0 件に変わるが、どちらも請求額は 0 円。利用量を 4 件に更新するとどちらも 2 円になる。これらの値を `#guard` で検査した。
+
+[再現スクリプト](../scripts/reproduce-contract-preservation.sh) と [4 定理の公理依存の出力](../logs/contract-preservation.txt)
