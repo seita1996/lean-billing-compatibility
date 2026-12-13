@@ -8,5 +8,5 @@ output=$(lake env lean -DwarningAsError=true Experiments/UsageChange.lean) || {
   exit 1
 }
 printf '%s\n' "$output"
-printf '%s\n' "$output" | awk -v expected=3 -f scripts/check-axioms.awk
+printf '%s\n' "$output" | awk -v expected=3 -v suite=usage-change -f scripts/check-axioms.awk
 echo 'All usage change checks matched the expected outcomes.'

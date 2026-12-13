@@ -16,7 +16,7 @@ if ! printf '%s\n' "$output" | awk '
   /^Wrong migration: [0-9]+\/[0-9]+ legacy cases mismatch$/ { next }
   /^Witness bills \(V1, V3 correct migration, V3 wrong migration\): \([0-9]+, [0-9]+, [0-9]+\)$/ { next }
   { print }
-' | awk -v expected=7 -f scripts/check-axioms.awk; then
+' | awk -v expected=7 -v suite=grandfathering -f scripts/check-axioms.awk; then
   echo 'Axiom audit failed: expected 7 declarations using only the allowed axioms.' >&2
   exit 1
 fi

@@ -20,7 +20,7 @@ lake env lean -DwarningAsError=true Experiments/Search.lean
 echo '== Axiom audit =='
 axioms=$(lake env lean -DwarningAsError=true Experiments/Axioms.lean)
 printf '%s\n' "$axioms"
-if ! printf '%s\n' "$axioms" | awk -v expected=21 -f scripts/check-axioms.awk; then
+if ! printf '%s\n' "$axioms" | awk -v expected=21 -v suite=reproduce -f scripts/check-axioms.awk; then
   echo 'Axiom audit failed: expected 21 declarations using only the allowed axioms.' >&2
   exit 1
 fi

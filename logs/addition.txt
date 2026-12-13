@@ -1,0 +1,28 @@
+ℹ [5/8] Replayed Experiments.Grandfathering
+info: ././././Experiments/Grandfathering.lean:40:0: Legacy fixed expected bills: 11 passed
+info: ././././Experiments/Grandfathering.lean:41:0: Wrong migration: 11/11 legacy cases mismatch
+info: ././././Experiments/Grandfathering.lean:43:0: Witness bills (V1, V3 correct migration, V3 wrong migration): (86, 86, 109)
+info: ././././Experiments/Grandfathering.lean:46:0: 'Billing.V3.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:47:0: 'Billing.V3.current_subtotal_gt' depends on axioms: [propext, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:48:0: 'Billing.V3.migrate_compatible' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:49:0: 'Billing.V3.migrated_bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:50:0: 'Billing.Grandfathering.witness_fails' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:51:0: 'Billing.Grandfathering.wrong_incompatible' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:52:0: 'Billing.Grandfathering.wrong_bill_spec_and_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [6/8] Replayed Experiments.Compensation
+info: ././././Experiments/Compensation.lean:25:0: (86, 86, 109, 86)
+info: ././././Experiments/Compensation.lean:31:0: 'Billing.V3.compensate_compatible' depends on axioms: [propext, Quot.sound]
+info: ././././Experiments/Compensation.lean:32:0: 'Billing.V3.compensate_changes_plan' depends on axioms: [propext]
+ℹ [7/8] Replayed Experiments.UsageChange
+info: ././././Experiments/UsageChange.lean:35:0: 'Billing.V3.migrate_after_usage' does not depend on any axioms
+info: ././././Experiments/UsageChange.lean:36:0: 'Billing.V3.wrong_fails_after_usage' does not depend on any axioms
+info: ././././Experiments/UsageChange.lean:37:0: 'Billing.V3.compensate_fails_after_usage' does not depend on any axioms
+ℹ [8/8] Replayed Experiments.ContractPreservation
+info: ././././Experiments/ContractPreservation.lean:55:0: 'Billing.V3.migrate_preserves' does not depend on any axioms
+info: ././././Experiments/ContractPreservation.lean:56:0: 'Billing.V3.amounts' does not depend on any axioms
+info: ././././Experiments/ContractPreservation.lean:57:0: 'Billing.V3.new_paid' does not depend on any axioms
+info: ././././Experiments/ContractPreservation.lean:58:0: 'Billing.V3.amounts_do_not_imply_preservation' depends on axioms: [propext, Quot.sound]
+Build completed successfully.
+'Billing.V3.recoverTerms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Billing.V3.preservation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+All addition checks matched the expected outcomes.
