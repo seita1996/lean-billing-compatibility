@@ -1,16 +1,16 @@
 ℹ [5/5] Built Experiments.Grandfathering
-info: ././././Experiments/Grandfathering.lean:42:0: Legacy fixed expected bills: 11 passed
-info: ././././Experiments/Grandfathering.lean:43:0: Wrong migration: 11/11 legacy cases mismatch
-info: ././././Experiments/Grandfathering.lean:45:0: Witness bills (Original, PriceRevision correct migration, PriceRevision wrong migration): (86, 86, 109)
-info: ././././Experiments/Grandfathering.lean:48:0: 'Billing.PriceRevision.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Experiments/Grandfathering.lean:49:0: 'Billing.PriceRevision.current_subtotal_gt' depends on axioms: [propext, Quot.sound]
-info: ././././Experiments/Grandfathering.lean:50:0: 'Billing.PriceRevision.migrate_compatible' does not depend on any axioms
-info: ././././Experiments/Grandfathering.lean:51:0: 'Billing.PriceRevision.migrated_bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Experiments/Grandfathering.lean:52:0: 'Billing.Grandfathering.witness_fails' does not depend on any axioms
-info: ././././Experiments/Grandfathering.lean:53:0: 'Billing.Grandfathering.wrong_incompatible' does not depend on any axioms
-info: ././././Experiments/Grandfathering.lean:54:0: 'Billing.Grandfathering.wrong_bill_spec_and_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:40:0: Legacy fixed expected bills: 11 passed
+info: ././././Experiments/Grandfathering.lean:41:0: Wrong migration: 11/11 legacy cases mismatch
+info: ././././Experiments/Grandfathering.lean:43:0: Witness bills (Original, PriceRevision correct migration, PriceRevision wrong migration): (86, 86, 109)
+info: ././././Experiments/Grandfathering.lean:46:0: 'Billing.PriceRevision.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:47:0: 'Billing.PriceRevision.current_subtotal_gt' depends on axioms: [propext, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:48:0: 'Billing.PriceRevision.migrate_compatible' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:49:0: 'Billing.PriceRevision.migrated_bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Experiments/Grandfathering.lean:50:0: 'Billing.Grandfathering.witness_fails' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:51:0: 'Billing.Grandfathering.wrong_incompatible' does not depend on any axioms
+info: ././././Experiments/Grandfathering.lean:52:0: 'Billing.Grandfathering.wrong_bill_spec_and_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
 Build completed successfully.
 (86, 86, 109, 86)
 'Billing.PriceRevision.compensate_compatible' depends on axioms: [propext, Quot.sound]
-'Billing.PriceRevision.compensate_changes_plan' depends on axioms: [propext]
+'Billing.PriceRevision.compensate_changes_schedule' depends on axioms: [propext]
 All compensation checks matched the expected outcomes.

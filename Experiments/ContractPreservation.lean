@@ -2,30 +2,31 @@ import Experiments.UsageChange
 
 namespace Billing.PriceRevision
 
--- プラン（料金表を含む）、割引額、今月の利用量を直接比較する。
+-- プラン、料金表、割引額、今月の利用量を直接比較する。
 def PreservesContract (move : Original.Input → Input) : Prop :=
-  ∀ x, (move x).plan = .paid x.plan .legacy ∧
+  ∀ x, (move x).plan = x.plan ∧
+       (move x).schedule = .legacy ∧
        (move x).discount = x.discount ∧
        (move x).usage = x.usage
 
 theorem migrate_preserves : PreservesContract migrate :=
-  fun _ => ⟨rfl, rfl, rfl⟩
+  fun _ => ⟨rfl, rfl, rfl, rfl⟩
 
 theorem amounts {move : Original.Input → Input} (h : PreservesContract move) :
     Compatible move ∧ CompatibleAfterUsageChange move := by
   -- 入力の全フィールドが一致するので、任意の move の結果を migrate の結果に書き換えられる。
   have eq (x : Original.Input) : move x = migrate x := by
-    obtain ⟨hp, hd, hu⟩ := h x
+    obtain ⟨hp, hs, hd, hu⟩ := h x
     cases he : move x with
-    | mk p u d =>
-      rw [he] at hp hd hu
-      simp only at hp hd hu
-      rw [hp, hd, hu]
+    | mk p sch u d =>
+      rw [he] at hp hs hd hu
+      simp only at hp hs hd hu
+      rw [hp, hs, hd, hu]
       rfl
   exact ⟨fun x => by rw [eq]; rfl, fun x u => by rw [eq]; rfl⟩
 
-theorem new_paid (p : Original.Plan) (u d : Nat) :
-    newPaidInput p u d = ⟨.paid p .current, u, d⟩ := rfl
+theorem new_contract (p : Original.Plan) (u d : Nat) :
+    newContract p u d = ⟨p, .current, u, d⟩ := rfl
 
 -- 請求額が 0 円のときだけ、利用量の記録を失う誤移行を再現する。
 def eraseUsage (x : Original.Input) : Input :=
@@ -46,7 +47,7 @@ theorem amounts_do_not_imply_preservation :
       omega
     · rfl
   · intro h
-    have bad : (0 : Nat) = 3 := (h ⟨.basic, 3, 106⟩).2.2
+    have bad : (0 : Nat) = 3 := (h ⟨.basic, 3, 106⟩).2.2.2
     contradiction
 
 -- 今月は全額割引で利用実績の消失が隠れ、翌月は件数の上書きで差が消える。
@@ -59,7 +60,7 @@ private def covered : Original.Input := ⟨.basic, 3, 106⟩
 
 #print axioms migrate_preserves
 #print axioms amounts
-#print axioms new_paid
+#print axioms new_contract
 #print axioms amounts_do_not_imply_preservation
 
 end Billing.PriceRevision

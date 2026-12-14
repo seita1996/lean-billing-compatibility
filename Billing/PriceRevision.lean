@@ -8,13 +8,10 @@ inductive Schedule where
   | current
   deriving DecidableEq, Repr
 
-inductive Plan where
-  | free
-  | paid (plan : Original.Plan) (schedule : Schedule)
-  deriving DecidableEq, Repr
-
+-- 旧版の入力に料金表の区分だけを追加する。Basic と Pro は旧版と同じ型を使う。
 structure Input where
-  plan : Plan
+  plan : Original.Plan
+  schedule : Schedule
   usage : Nat
   discount : Nat
   deriving Repr
@@ -29,31 +26,24 @@ def subtotal (plan : Original.Plan) (schedule : Schedule) (usage : Nat) : Nat :=
   terms.base + usage * terms.rate
 
 def bill (x : Input) : Nat :=
-  match x.plan with
-  | .free => 0
-  | .paid plan schedule => subtotal plan schedule x.usage - x.discount
+  subtotal x.plan x.schedule x.usage - x.discount
 
 /-- 入力に記録された料金表を使う。既存契約に旧料金が割り当てられたかは、この条件からは分からない。 -/
 def Spec (x : Input) (amount : Nat) : Prop :=
-  match x.plan with
-  | .free => amount = 0
-  | .paid plan schedule => PaidSpec (subtotal plan schedule x.usage) x.discount amount
+  PaidSpec (subtotal x.plan x.schedule x.usage) x.discount amount
 
-theorem bill_spec (x : Input) : Spec x (bill x) := by
-  rcases x with ⟨plan, usage, discount⟩
-  cases plan with
-  | free => rfl
-  | paid plan schedule => exact paidSpec_sub _ _
+theorem bill_spec (x : Input) : Spec x (bill x) :=
+  paidSpec_sub _ _
 
 theorem current_subtotal_gt (plan : Original.Plan) (usage : Nat) :
     subtotal plan .legacy usage < subtotal plan .current usage := by
   cases plan <;> simp only [subtotal, tariff, Original.tariff] <;> omega
 
-def newPaidInput (plan : Original.Plan) (usage discount : Nat) : Input :=
-  ⟨.paid plan .current, usage, discount⟩
+def newContract (plan : Original.Plan) (usage discount : Nat) : Input :=
+  ⟨plan, .current, usage, discount⟩
 
 def migrate (x : Original.Input) : Input :=
-  ⟨.paid x.plan .legacy, x.usage, x.discount⟩
+  ⟨x.plan, .legacy, x.usage, x.discount⟩
 
 -- 請求関数を固定し、移行方法 move を変える。ここで比較するのは移行直後の請求額だけ。
 def Compatible (move : Original.Input → Input) : Prop :=

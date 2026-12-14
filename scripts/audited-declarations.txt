@@ -2,10 +2,10 @@ addition Billing.PriceRevision.recoverTerms
 addition Billing.PriceRevision.preservation_iff
 addition Billing.PriceRevision.addition_does_not_imply_replacement
 compensation Billing.PriceRevision.compensate_compatible
-compensation Billing.PriceRevision.compensate_changes_plan
+compensation Billing.PriceRevision.compensate_changes_schedule
 contract-preservation Billing.PriceRevision.migrate_preserves
 contract-preservation Billing.PriceRevision.amounts
-contract-preservation Billing.PriceRevision.new_paid
+contract-preservation Billing.PriceRevision.new_contract
 contract-preservation Billing.PriceRevision.amounts_do_not_imply_preservation
 grandfathering Billing.PriceRevision.bill_spec
 grandfathering Billing.PriceRevision.current_subtotal_gt

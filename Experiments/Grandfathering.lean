@@ -5,7 +5,7 @@ namespace Billing.Grandfathering
 
 /-- 意図的な誤移行。既存契約に新規契約用の料金表を割り当てる。 -/
 def migrateWrong (x : Original.Input) : PriceRevision.Input :=
-  PriceRevision.newPaidInput x.plan x.usage x.discount
+  PriceRevision.newContract x.plan x.usage x.discount
 
 -- 旧料金なら 100 + 2 × 3 − 20 = 86 円、新料金なら 120 + 3 × 3 − 20 = 109 円。
 def witness : Original.Input := ⟨.basic, 3, 20⟩
@@ -30,14 +30,12 @@ def legacyCases := Cases.representative ++ Cases.boundaries
 #guard PriceRevision.bill (PriceRevision.migrate witness) == 86
 #guard PriceRevision.bill (migrateWrong witness) == 109
 
--- 新規契約の料金と無料プランは、旧版との比較とは別に期待額を指定して確かめる。
-#guard PriceRevision.bill (PriceRevision.newPaidInput .basic 3 20) == 109
-#guard PriceRevision.bill (PriceRevision.newPaidInput .pro 4 50) == 270
-#guard PriceRevision.bill (PriceRevision.newPaidInput .basic 3 128) == 1
-#guard PriceRevision.bill (PriceRevision.newPaidInput .basic 3 129) == 0
-#guard PriceRevision.bill (PriceRevision.newPaidInput .basic 3 130) == 0
-#guard PriceRevision.bill ⟨.free, 42, 0⟩ == 0
-#guard PriceRevision.bill ⟨.free, 0, 1000⟩ == 0
+-- 新規契約の料金は、旧版との比較とは別に期待額を指定して確かめる。
+#guard PriceRevision.bill (PriceRevision.newContract .basic 3 20) == 109
+#guard PriceRevision.bill (PriceRevision.newContract .pro 4 50) == 270
+#guard PriceRevision.bill (PriceRevision.newContract .basic 3 128) == 1
+#guard PriceRevision.bill (PriceRevision.newContract .basic 3 129) == 0
+#guard PriceRevision.bill (PriceRevision.newContract .basic 3 130) == 0
 
 #eval IO.println s!"Legacy fixed expected bills: {legacyCases.length} passed"
 #eval IO.println s!"Wrong migration: {(legacyCases.filter

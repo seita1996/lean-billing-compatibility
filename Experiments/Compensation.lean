@@ -6,7 +6,7 @@ namespace Billing.PriceRevision
 -- 新小計(u) − (割引額 + Δ) = 旧小計(u) − 割引額。件数が変わっても Δ は更新しない。
 def compensate (x : Original.Input) : Input :=
   let extra := subtotal x.plan .current x.usage - Original.subtotal x.plan x.usage
-  ⟨.paid x.plan .current, x.usage, x.discount + extra⟩
+  ⟨x.plan, .current, x.usage, x.discount + extra⟩
 
 theorem compensate_compatible : Compatible compensate := by
   intro x
@@ -17,8 +17,8 @@ theorem compensate_compatible : Compatible compensate := by
     = Original.subtotal x.plan x.usage - x.discount
   omega
 
-theorem compensate_changes_plan (x : Original.Input) :
-    (compensate x).plan ≠ (migrate x).plan := by
+theorem compensate_changes_schedule (x : Original.Input) :
+    (compensate x).schedule ≠ (migrate x).schedule := by
   simp [compensate, migrate]
 
 end Billing.PriceRevision
@@ -32,4 +32,4 @@ open Billing Grandfathering
 #guard PriceRevision.bill (PriceRevision.compensate { witness with usage := 4 }) == 88
 
 #print axioms PriceRevision.compensate_compatible
-#print axioms PriceRevision.compensate_changes_plan
+#print axioms PriceRevision.compensate_changes_schedule

@@ -3,6 +3,7 @@
 架空の SaaS を使った個人の実験です。旧版のすべての入力について、移行後も請求額が一致するかを Lean 4 で検証します。
 
 記事でいう旧版は [Original](Billing/Original.lean)、新版は [PriceRevision](Billing/PriceRevision.lean) です。
+どちらもプランは Basic と Pro の 2 種類で、新版の入力には旧料金と新料金を区別する欄を追加しました。
 既存契約の料金を変えずに無料プランだけを追加する比較実験には [FreePlanOnly](Billing/FreePlanOnly.lean) を使います。
 どちらも旧版から直接移行します。料金改定では移行方法を、比較実験では請求関数を変えます。
 
