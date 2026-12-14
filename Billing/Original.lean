@@ -2,11 +2,12 @@ import Lean
 
 namespace Billing
 
+-- 月額基本料金 base は円、単価 rate は円／件。利用量は月ごとに集計する。
 structure Tariff where
   base : Nat
   rate : Nat
 
-/-- A postcondition phrased without truncated subtraction. -/
+/-- 自然数の引き算を使わず、割引を足し戻す場合と全額割引の場合に分けて請求額を定める。 -/
 def PaidSpec (subtotal discount amount : Nat) : Prop :=
   (discount ≤ subtotal → amount + discount = subtotal) ∧
   (subtotal < discount → amount = 0)
@@ -16,7 +17,7 @@ theorem paidSpec_sub (subtotal discount : Nat) :
   unfold PaidSpec
   omega
 
-namespace V1
+namespace Original
 
 inductive Plan where
   | basic
@@ -37,6 +38,8 @@ def subtotal (plan : Plan) (usage : Nat) : Nat :=
   let terms := tariff plan
   terms.base + usage * terms.rate
 
+-- 小計 S(u) = 基本料金 + 単価 × 利用量 u。割引額を d とすると請求額は max(0, S(u) − d)。
+-- Nat の減算は差が負になると 0 を返す。
 def bill (x : Input) : Nat :=
   subtotal x.plan x.usage - x.discount
 
@@ -58,5 +61,5 @@ theorem discount_monotone (plan : Plan) (usage low high : Nat) (h : low ≤ high
   change subtotal plan usage - high ≤ subtotal plan usage - low
   omega
 
-end V1
+end Original
 end Billing

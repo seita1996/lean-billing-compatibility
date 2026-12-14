@@ -1,4 +1,4 @@
-# Accept only the expected number of declarations and the standard kernel axioms.
+# 定理名と件数を照合し、許可した公理以外への依存や重複があれば失敗させる。
 BEGIN {
   while ((getline < "scripts/audited-declarations.txt") > 0)
     if ($1 == suite) allowed[$2] = 1

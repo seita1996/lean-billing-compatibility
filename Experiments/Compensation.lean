@@ -1,32 +1,35 @@
 import Experiments.Grandfathering
 
-namespace Billing.V3
+namespace Billing.PriceRevision
 
-def compensate (x : V1.Input) : Input :=
-  let extra := subtotal x.plan .current x.usage - V1.subtotal x.plan x.usage
+-- 移行時の件数 u で差額 Δ = 新小計(u) − 旧小計(u) を一度だけ求め、毎月の割引額に加える。
+-- 新小計(u) − (割引額 + Δ) = 旧小計(u) − 割引額。件数が変わっても Δ は更新しない。
+def compensate (x : Original.Input) : Input :=
+  let extra := subtotal x.plan .current x.usage - Original.subtotal x.plan x.usage
   ⟨.paid x.plan .current, x.usage, x.discount + extra⟩
 
 theorem compensate_compatible : Compatible compensate := by
   intro x
-  have h : V1.subtotal x.plan x.usage < subtotal x.plan .current x.usage :=
+  have h : Original.subtotal x.plan x.usage < subtotal x.plan .current x.usage :=
     current_subtotal_gt x.plan x.usage
   change subtotal x.plan .current x.usage -
-    (x.discount + (subtotal x.plan .current x.usage - V1.subtotal x.plan x.usage))
-    = V1.subtotal x.plan x.usage - x.discount
+    (x.discount + (subtotal x.plan .current x.usage - Original.subtotal x.plan x.usage))
+    = Original.subtotal x.plan x.usage - x.discount
   omega
 
-theorem compensate_changes_plan (x : V1.Input) :
+theorem compensate_changes_plan (x : Original.Input) :
     (compensate x).plan ≠ (migrate x).plan := by
   simp [compensate, migrate]
 
-end Billing.V3
+end Billing.PriceRevision
 
 open Billing Grandfathering
-#eval (V1.bill witness, V3.bill (V3.migrate witness),
-  V3.bill (migrateWrong witness), V3.bill (V3.compensate witness))
-#guard V3.bill { V3.migrate witness with usage := 4 } == 88
-#guard V3.bill { V3.compensate witness with usage := 4 } == 89
-#guard V3.bill (V3.compensate { witness with usage := 4 }) == 88
+#eval (Original.bill witness, PriceRevision.bill (PriceRevision.migrate witness),
+  PriceRevision.bill (migrateWrong witness), PriceRevision.bill (PriceRevision.compensate witness))
+-- 移行後に 4 件へ更新すると割引額は 43 円のまま。4 件で移行し直すと 44 円になる。
+#guard PriceRevision.bill { PriceRevision.migrate witness with usage := 4 } == 88
+#guard PriceRevision.bill { PriceRevision.compensate witness with usage := 4 } == 89
+#guard PriceRevision.bill (PriceRevision.compensate { witness with usage := 4 }) == 88
 
-#print axioms V3.compensate_compatible
-#print axioms V3.compensate_changes_plan
+#print axioms PriceRevision.compensate_compatible
+#print axioms PriceRevision.compensate_changes_plan

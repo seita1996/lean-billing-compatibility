@@ -1,5 +1,5 @@
 import Experiments.Refactor
 
--- This is the old proof term from V2.bill_compatible, applied after refactoring.
-example : Billing.V2.Compatible Billing.Refactor.bill :=
+-- 加算順を変えた関数に変更前の証明を適用し、意図どおり型エラーになるかを調べる。
+example : Billing.FreePlanOnly.Compatible Billing.Refactor.bill :=
   fun _ => rfl

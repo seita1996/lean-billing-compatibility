@@ -1,8 +1,9 @@
 import Experiments.UsageChange
 
-namespace Billing.V3
+namespace Billing.PriceRevision
 
-def PreservesContract (move : V1.Input → Input) : Prop :=
+-- プラン（料金表を含む）、割引額、今月の利用量を直接比較する。
+def PreservesContract (move : Original.Input → Input) : Prop :=
   ∀ x, (move x).plan = .paid x.plan .legacy ∧
        (move x).discount = x.discount ∧
        (move x).usage = x.usage
@@ -10,9 +11,10 @@ def PreservesContract (move : V1.Input → Input) : Prop :=
 theorem migrate_preserves : PreservesContract migrate :=
   fun _ => ⟨rfl, rfl, rfl⟩
 
-theorem amounts {move : V1.Input → Input} (h : PreservesContract move) :
+theorem amounts {move : Original.Input → Input} (h : PreservesContract move) :
     Compatible move ∧ CompatibleAfterUsageChange move := by
-  have eq (x : V1.Input) : move x = migrate x := by
+  -- 入力の全フィールドが一致するので、任意の move の結果を migrate の結果に書き換えられる。
+  have eq (x : Original.Input) : move x = migrate x := by
     obtain ⟨hp, hd, hu⟩ := h x
     cases he : move x with
     | mk p u d =>
@@ -22,21 +24,24 @@ theorem amounts {move : V1.Input → Input} (h : PreservesContract move) :
       rfl
   exact ⟨fun x => by rw [eq]; rfl, fun x u => by rw [eq]; rfl⟩
 
-theorem new_paid (p : V1.Plan) (u d : Nat) :
+theorem new_paid (p : Original.Plan) (u d : Nat) :
     newPaidInput p u d = ⟨.paid p .current, u, d⟩ := rfl
 
-def eraseUsage (x : V1.Input) : Input :=
-  { migrate x with usage := if V1.bill x = 0 then 0 else x.usage }
+-- 請求額が 0 円のときだけ、利用量の記録を失う誤移行を再現する。
+def eraseUsage (x : Original.Input) : Input :=
+  { migrate x with usage := if Original.bill x = 0 then 0 else x.usage }
 
 theorem amounts_do_not_imply_preservation :
     Compatible eraseUsage ∧ CompatibleAfterUsageChange eraseUsage ∧
     ¬ PreservesContract eraseUsage := by
+  -- 上書き後の一致は定義を展開すれば分かる。残るのは移行直後の一致と、保存に対する反例。
   refine ⟨?_, fun _ _ => rfl, ?_⟩
   · intro x
-    change V1.subtotal x.plan (if V1.bill x = 0 then 0 else x.usage) -
-      x.discount = V1.bill x
+    change Original.subtotal x.plan (if Original.bill x = 0 then 0 else x.usage) -
+      x.discount = Original.bill x
+    -- 旧請求額が 0 円なら、件数を減らしても小計は割引額以下。それ以外は件数を変えない。
     split
-    · unfold V1.bill V1.subtotal at *
+    · unfold Original.bill Original.subtotal at *
       simp only [Nat.zero_mul, Nat.add_zero] at *
       omega
     · rfl
@@ -44,12 +49,12 @@ theorem amounts_do_not_imply_preservation :
     have bad : (0 : Nat) = 3 := (h ⟨.basic, 3, 106⟩).2.2
     contradiction
 
--- A fully discounted month hides a lost usage count. The next month overwrites it.
-private def covered : V1.Input := ⟨.basic, 3, 106⟩
+-- 今月は全額割引で利用実績の消失が隠れ、翌月は件数の上書きで差が消える。
+private def covered : Original.Input := ⟨.basic, 3, 106⟩
 #guard (eraseUsage covered).usage == 0
-#guard V1.bill covered == 0
+#guard Original.bill covered == 0
 #guard bill (eraseUsage covered) == 0
-#guard V1.bill { covered with usage := 4 } == 2
+#guard Original.bill { covered with usage := 4 } == 2
 #guard bill { eraseUsage covered with usage := 4 } == 2
 
 #print axioms migrate_preserves
@@ -57,4 +62,4 @@ private def covered : V1.Input := ⟨.basic, 3, 106⟩
 #print axioms new_paid
 #print axioms amounts_do_not_imply_preservation
 
-end Billing.V3
+end Billing.PriceRevision

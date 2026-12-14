@@ -7,7 +7,7 @@ uname -smr
 lean --version
 lake --version
 
-echo '== Normal build (V1/V2, unit cases, proofs) =='
+echo '== Normal build (Original/FreePlanOnly, unit cases, proofs) =='
 lake build
 
 echo '== Regression and behavior-preserving refactor =='
@@ -32,5 +32,5 @@ if stale=$(lake env lean negative/StaleProof.lean 2>&1); then
 fi
 printf '%s\n' "$stale"
 printf '%s\n' "$stale" | grep -F 'error: type mismatch' >/dev/null
-printf '%s\n' "$stale" | grep -F 'Billing.Refactor.bill (Billing.V2.migrate' >/dev/null
+printf '%s\n' "$stale" | grep -F 'Billing.Refactor.bill (Billing.FreePlanOnly.migrate' >/dev/null
 echo 'All experiment checks matched the expected outcomes.'

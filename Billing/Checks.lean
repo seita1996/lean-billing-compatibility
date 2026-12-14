@@ -1,14 +1,15 @@
 import Billing.Cases
-import Billing.V2
+import Billing.FreePlanOnly
 
 namespace Billing.Checks
 
-def agreesOn (candidate : V2.Input → Nat) (cases : List Cases.Case) : Bool :=
-  cases.all (fun c => candidate (V2.migrate c.input) == V1.bill c.input)
+-- 指定した例に限って新旧を比較する。全入力での一致は FreePlanOnly.Compatible で表す。
+def agreesOn (candidate : FreePlanOnly.Input → Nat) (cases : List Cases.Case) : Bool :=
+  cases.all (fun c => candidate (FreePlanOnly.migrate c.input) == Original.bill c.input)
 
-#guard agreesOn V2.bill Cases.representative
-#guard agreesOn V2.bill Cases.boundaries
-#guard V2.bill ⟨.free, 42, 0⟩ == 0
-#guard V2.bill ⟨.free, 0, 1000⟩ == 0
+#guard agreesOn FreePlanOnly.bill Cases.representative
+#guard agreesOn FreePlanOnly.bill Cases.boundaries
+#guard FreePlanOnly.bill ⟨.free, 42, 0⟩ == 0
+#guard FreePlanOnly.bill ⟨.free, 0, 1000⟩ == 0
 
 end Billing.Checks

@@ -1,96 +1,15 @@
-== Environment ==
-Darwin 27.2.0 arm64
-Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
-Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
-== Normal build (V1/V2, unit cases, proofs) ==
-✔ [2/7] Built Billing.V1
-✔ [3/7] Built Billing.Cases
-✔ [4/7] Built Billing.V2
-✔ [5/7] Built Billing.Checks
-✔ [6/7] Built Billing
-Build completed successfully.
-== Regression and behavior-preserving refactor ==
-✔ [8/18] Built Plausible.Attr
-✔ [9/18] Built Experiments.Refactor
-✔ [10/18] Built Plausible.Random
-✔ [11/18] Built Plausible.Gen
-✔ [12/18] Built Experiments.Regression
-✔ [13/18] Built Plausible.Sampleable
-✔ [14/18] Built Plausible.Testable
-✔ [15/18] Built Plausible.Functions
-✔ [16/18] Built Plausible.Tactic
-✔ [17/18] Built Plausible
-Build completed successfully.
-representative cases: 4; boundary cases: 7
-mutation boundary mismatches (case, V1, mutation): [("base + 1", 5, 6),
- ("subtotal - 1", 1, 6),
- ("subtotal", 0, 6),
- ("subtotal + 1", 0, 6),
- ("Pro, discount at subtotal", 0, 4)]
-witness bills (V1, mutation, repaired): (5, 6, 5)
-== Plausible ==
-normal / standard (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  no counterexample found
-mutation / standard (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  no counterexample found
-mutation / larger maxSize (seed=(some 42), numInst=100, maxSize=400, numRetries=10)
-  counterexample (successful shrinks: 4)
-  x := { plan := Billing.V1.Plan.basic, usage := 1, discount := 101 }
-  issue: 2 = 1 does not hold
-mutation / targeted (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  counterexample (successful shrinks: 0)
-  x := { plan := Billing.V1.Plan.pro, usage := 1, discount := 251 }
-  issue: 4 = 3 does not hold
-repaired / targeted (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  no counterexample found
-mutation / standard with excess guard (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  gave up (slots with no qualifying sample: 100)
-mutation / targeted with excess guard (seed=(some 42), numInst=100, maxSize=100, numRetries=10)
-  counterexample (successful shrinks: 0)
-  x := { plan := Billing.V1.Plan.pro, usage := 1, discount := 251 }
-  guard: 250 < 251
-  issue: 4 = 3 does not hold
-== Axiom audit ==
-'Billing.paidSpec_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.V1.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.V1.bill_nonnegative' does not depend on any axioms
-'Billing.V1.bill_without_discount' does not depend on any axioms
-'Billing.V1.discount_monotone' depends on axioms: [propext, Quot.sound]
-'Billing.V2.bill_compatible' does not depend on any axioms
-'Billing.V2.compatible_of_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.V2.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.V2.bill_free' does not depend on any axioms
-'Billing.V2.bill_without_discount' does not depend on any axioms
-'Billing.V2.discount_monotone' depends on axioms: [propext, Quot.sound]
-'Billing.Regression.bill_free' does not depend on any axioms
-'Billing.Regression.bill_without_discount' does not depend on any axioms
-'Billing.Regression.discount_monotone' depends on axioms: [propext, Quot.sound]
-'Billing.Regression.witness_fails' does not depend on any axioms
-'Billing.Regression.incompatible' does not depend on any axioms
-'Billing.Regression.violates_paid_spec' does not depend on any axioms
-'Billing.Regression.agrees_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.Refactor.bill_unchanged' depends on axioms: [propext]
-'Billing.Refactor.bill_compatible' depends on axioms: [propext]
-'Billing.Refactor.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-== Expected failure: stale rfl proof ==
-negative/StaleProof.lean:5:11: error: type mismatch
-  rfl
-has type
-  ?m.10 = ?m.10 : Prop
-but is expected to have type
-  Billing.Refactor.bill (Billing.V2.migrate x✝) = Billing.V1.bill x✝ : Prop
-All experiment checks matched the expected outcomes.
-== V3: old and current tariffs ==
-✔ [3/3] Built Billing.V3
+== PriceRevision: old and current tariffs ==
+✔ [4/4] Built Billing.PriceRevision
 Build completed successfully.
 == Migration tests, counterexample, and axiom audit ==
 Legacy fixed expected bills: 11 passed
 Wrong migration: 11/11 legacy cases mismatch
-Witness bills (V1, V3 correct migration, V3 wrong migration): (86, 86, 109)
-'Billing.V3.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Billing.V3.current_subtotal_gt' depends on axioms: [propext, Quot.sound]
-'Billing.V3.migrate_compatible' does not depend on any axioms
-'Billing.V3.migrated_bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+Witness bills (Original, PriceRevision correct migration, PriceRevision wrong migration): (86, 86, 109)
+'Billing.PriceRevision.bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Billing.PriceRevision.current_subtotal_gt' depends on axioms: [propext, Quot.sound]
+'Billing.PriceRevision.migrate_compatible' does not depend on any axioms
+'Billing.PriceRevision.migrated_bill_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Billing.Grandfathering.witness_fails' does not depend on any axioms
 'Billing.Grandfathering.wrong_incompatible' does not depend on any axioms
 'Billing.Grandfathering.wrong_bill_spec_and_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+All PriceRevision experiment checks matched the expected outcomes.
